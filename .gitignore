@@ -1,0 +1,41 @@
+
+# --- Python build/cache ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+*.egg
+
+# --- Virtual environments ---
+venv/
+env/
+farmer_env/
+
+# --- Environment & secrets ---
+.env
+*.key
+*.pem
+
+# --- Logs & temp files ---
+*.log
+*.tmp
+
+# --- IDE/editor settings ---
+.vscode/
+.idea/
+
+# --- OS-specific junk ---
+.DS_Store
+Thumbs.db
+
+# --- Dependency managers ---
+pip-wheel-metadata/
+
+
+
+# --- Optional: test artifacts ---
+.coverage
+.pytest_cache/
+

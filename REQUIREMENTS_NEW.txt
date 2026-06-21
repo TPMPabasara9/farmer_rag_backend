@@ -1,0 +1,23 @@
+# Additional Requirements for New Pipeline
+
+# Web Content Processing
+beautifulsoup4>=4.12.0          # HTML parsing and text extraction
+requests>=2.31.0                # HTTP requests for web content
+
+# Translation & NLP
+deep-translator>=1.11.4         # Google Translate and other backends
+transformers>=4.40.0            # HuggingFace models for translation
+torch>=2.0.0                    # PyTorch (required by transformers)
+huggingface-hub>=0.23.0         # HuggingFace model management
+
+# Existing (should already have)
+langchain-community>=0.3.0
+langchain-core>=0.3.0
+langchain-text-splitters>=0.0.1
+chromadb>=0.5.0
+fastapi>=0.100.0
+uvicorn>=0.23.0
+
+# Optional but recommended
+numpy>=1.24.0                   # Numerical operations
+python-dotenv>=1.0.0            # Environment variables
