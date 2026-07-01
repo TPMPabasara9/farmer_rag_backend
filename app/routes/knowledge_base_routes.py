@@ -5,9 +5,10 @@ from typing import List
 from app.services.knowledge_base_orchestrator import ingest_web_urls
 from app.services.advanced_vector_service import (
     get_vector_manager, 
-    search_knowledge_base
+    search_knowledge_base,
+    
 )
-
+from app.services.advanced_vector_service import delete_documents_by_url
 
 router = APIRouter(prefix="/api/knowledge-base", tags=["knowledge-base"])
 
@@ -24,7 +25,7 @@ class SearchQuery(BaseModel):
     """Request model for searching knowledge base."""
     query: str
     num_results: int = 5
-    threshold: float = 0.3
+    
 
 
 class SearchResponse(BaseModel):
@@ -107,7 +108,7 @@ async def search(request: SearchQuery):
         results = search_knowledge_base(
             query=request.query,
             k=request.num_results,
-            threshold=request.threshold
+            
         )
         
         return SearchResponse(
@@ -165,18 +166,7 @@ async def get_document_by_id(doc_id: str):
         }
 @router.get("/doc-by-url", summary="Get Documents by Source URL (for debugging)")
 async def get_document_by_url(source_url: str):
-    """
-    Retrieve all document chunks from a given source URL.
-    
-    Args:
-        source_url: The source URL to search for (URL will be auto-decoded by FastAPI)
-        
-    Returns:
-        List of documents from that URL with metadata
-        
-    Example:
-        /api/knowledge-base/doc-by-url?source_url=https://doa.gov.lk/hordi-crop-tomato/
-    """
+
     try:
         if not source_url or len(source_url.strip()) < 5:
             raise HTTPException(
@@ -270,5 +260,25 @@ async def clear_knowledge_base():
             detail=f"Error clearing knowledge base: {str(e)}"
         )
 
-
-
+@router.delete("/delete-url", summary="Delete Documents by Source URL (⚠️ Dangerous)")
+async def delete_document(source_url: str):
+    try:
+        result = delete_documents_by_url(source_url)
+        
+        if result["status"] == "success":
+            return {
+                "status": "success",
+                "message": f"Documents deleted for URL: {source_url}",
+                "deleted_count": result.get("deleted_count", 0)
+            }
+        else:
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to delete documents"
+            )
+            
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error deleting documents: {str(e)}"
+        )

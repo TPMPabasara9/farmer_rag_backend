@@ -87,9 +87,6 @@ class VectorEmbeddingManager:
                 }
                 for doc, score in results
             ]
-
-        
-
             if scored_results:
                 return scored_results[:k]
 
@@ -130,43 +127,7 @@ class VectorEmbeddingManager:
             print(f"Metadata search error: {e}")
             return []
     
-    def hybrid_search(self, 
-                     query: str,
-                     metadata_filter: Optional[Dict] = None,
-                     k: int = 5) -> List[Dict]:
-        """
-        Hybrid search combining semantic and metadata filtering.
-        
-        Args:
-            query: Search query
-            metadata_filter: Optional metadata to filter by
-            k: Number of results
-            
-        Returns:
-            List of relevant documents
-        """
-        try:
-            if metadata_filter:
-                results = self.vector_store.similarity_search_with_score(
-                    query, 
-                    k=k*2,  # Get more to filter
-                    filter=metadata_filter
-                )
-            else:
-                results = self.vector_store.similarity_search_with_score(query, k=k)
-            
-            return [
-                {
-                    "content": doc.page_content,
-                    "metadata": doc.metadata,
-                    "score": score
-                }
-                for doc, score in results[:k]
-            ]
-        except Exception as e:
-            print(f"Hybrid search error: {e}")
-            return []
-        
+   
     
     def search_by_crop(self,
                       crop: str,
@@ -492,6 +453,27 @@ class VectorEmbeddingManager:
         except Exception as e:
             print(f"Error deleting documents: {e}")
             return {"status": "error", "message": str(e)}
+        
+    def delete_documents_by_url(self, source_url: str) -> Dict:
+            """Delete all documents from a specific source URL."""
+            try:
+                # Get all documents and filter by source URL
+                all_docs = self.vector_store.get()
+                ids_to_delete = []
+                
+                for i, metadata in enumerate(all_docs.get('metadatas', [])):
+                    source = metadata.get('source', '')
+                    if source == source_url or source.rstrip('/') == source_url.rstrip('/'):
+                        ids_to_delete.append(all_docs['ids'][i])
+                
+                if ids_to_delete:
+                    self.vector_store._collection.delete(ids=ids_to_delete)
+                    self.vector_store.persist()
+                
+                return {"status": "success", "deleted_count": len(ids_to_delete)}
+            except Exception as e:
+                print(f"Error deleting documents by URL: {e}")
+                return {"status": "error", "message": str(e)}
 
 
 # Global manager instance
@@ -511,10 +493,10 @@ def add_to_chroma(chunks: List[Document]) -> Dict:
     return manager.add_documents(chunks)
 
 
-def search_knowledge_base(query: str, k: int = 2, threshold: float = 0.7) -> List[Dict]:
+def search_knowledge_base(query: str, k: int = 2) -> List[Dict]:
     """Search the knowledge base."""
     manager = get_vector_manager()
-    return manager.search_semantic(query, k=k, threshold=threshold)
+    return manager.search_semantic(query, k=k)
 
 def hybrid_search_knowledge_base(query: str, metadata_filter: Optional[Dict] = None, k: int = 5) -> List[Dict]:
     """Perform a hybrid search on the knowledge base."""
@@ -544,6 +526,11 @@ def search_by_domain(domain: str, k: int = 10) -> List[Dict]:
     """Search documents by source domain."""
     manager = get_vector_manager()
     return manager.search_by_domain(domain, k=k)
+
+def delete_documents_by_url(source_url: str) -> Dict:
+    """Delete all documents from a specific source URL."""
+    manager = get_vector_manager()
+    return manager.delete_documents_by_url(source_url)
 
 
 def advanced_search(query: Optional[str] = None,
