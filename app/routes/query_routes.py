@@ -12,6 +12,6 @@ async def query_rag(request: QueryRequest):
     response =  ask_question(request.question)
     return {
         "question": request.question,
-            "answer": response
+            "answer": response["answer"]
             }
 
