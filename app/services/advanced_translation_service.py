@@ -1,7 +1,3 @@
-"""
-Enhanced Translation Service for Sinhala to English.
-Uses multiple translation backends with fallback and quality checks.
-"""
 
 from typing import Optional
 import os
@@ -210,6 +206,21 @@ class SinhalaTranslator:
         # Final fallback: return preprocessed text
         print(f"⚠ Translation failed, returning preprocessed text")
         return preprocessed
+    
+    def translate_to_sinhala(self, text: str) -> str:
+   
+        if not text or len(text.strip()) < 3:
+            return text
+        
+        try:
+            translated = GoogleTranslator(source='en', target='si').translate(text)
+            if translated and len(translated.strip()) > 0:
+                return translated
+            return text
+        except Exception as e:
+            print(f"Google translation to Sinhala failed: {e}")
+            return text
+        
     
     def batch_translate(self, texts: list, max_batch_size: int = 10) -> list:
         """
